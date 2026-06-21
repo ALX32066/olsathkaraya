@@ -70,8 +70,17 @@
                                 <input type="text" id="school-count" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">ඡායාරූප ලින්ක් එක (Image URL)</label>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">ප්‍රධාන ඡායාරූප ලින්ක් එක (Cover Image URL)</label>
                                 <input type="url" id="school-img" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500">
+                            </div>
+                            <!-- NEW GALLERY INPUT FIELDS -->
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">අමතර ගැලරි ඡායාරූප (ලින්ක් කමා වලින් වෙන්කර දමන්න - Image URLs separated by commas)</label>
+                                <textarea id="school-gallery" class="w-full bg-slate-50 dark:bg-slate-950 border border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500 h-16 resize-none" placeholder="url1, url2, url3"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">YouTube Embed Video Link (https://www.youtube.com/embed/VIDEO_ID)</label>
+                                <input type="url" id="school-video" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" placeholder="https://www.youtube.com/embed/XXXXXX">
                             </div>
                             <button type="submit" id="school-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs transition-all shadow-md">පාසල සුරකින්න</button>
                         </form>
@@ -124,6 +133,9 @@
         <p>© 2026 O/L සත්කාරය | සේවා මණ්ඩල පරිපාලනය</p>
     </footer>
 
+    <!-- Firebase SDK Core Libraries -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

@@ -1,7 +1,14 @@
+// --- FIREBASE INITIALIZATION ENGINE ---
+const firebaseConfig = {
+    databaseURL: "https://olsathkaraya-d79f2-default-rtdb.firebaseio.com/"
+};
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
 // --- INITIAL AUTOMATIC SYSTEM DATA (DEFAULT VALUES) ---
 const defaultSchools = [
-    { name: "A/මධ්‍ය මහා විද්‍යාලය", date: "2026 පෙබරවාරි 15", count: "150+", img: "https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=600" },
-    { name: "B/මහා විද්‍යාලය", date: "2026 මාර්තු 02", count: "210+", img: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=600" }
+    { name: "A/මධ්‍ය මහා විද්‍යාලය", date: "2026 පෙබරවාරි 15", count: "150+", img: "https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=600", gallery: "", video: "" },
+    { name: "B/මහා විද්‍යාලය", date: "2026 මාර්තු 02", count: "210+", img: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=600", gallery: "", video: "" }
 ];
 
 const defaultTeachers = [
@@ -11,18 +18,36 @@ const defaultTeachers = [
     { name: "අසංක කුමාර", uni: "පේරාදෙණිය විශ්වවිද්‍යාලය", degree: "විද්‍යා පීඨය (BSc)", img: "https://images.unsplash.com/photo-1628157582853-a796fa650a6a?auto=format&fit=crop&q=80&w=400&h=500", wa: "https://wa.me/94774567890" }
 ];
 
-let schools = JSON.parse(localStorage.getItem('ol_schools')) || defaultSchools;
-let teachers = JSON.parse(localStorage.getItem('ol_teachers')) || defaultTeachers;
+let schools = [];
+let teachers = [];
+
+// Firebase වලින් සජීවීව දත්ත ලබාගැනීම (Realtime Sync Engine)
+database.ref('data/').on('value', (snapshot) => {
+    const firebaseData = snapshot.val();
+    if (firebaseData) {
+        schools = firebaseData.schools || defaultSchools;
+        teachers = firebaseData.teachers || defaultTeachers;
+    } else {
+        schools = defaultSchools;
+        teachers = defaultTeachers;
+        database.ref('data/').set({ schools, teachers });
+    }
+    
+    renderUserView();
+    renderAdminLists();
+});
 
 // --- 1. USER ENGINE: RENDER INDEX.HTML CARDS WITH LIVE ANIMATIONS ---
 function renderUserView() {
     const schoolGrid = document.getElementById('school-grid');
     if (schoolGrid) {
-        schoolGrid.innerHTML = schools.map(s => `
-            <div class="group bg-white dark:bg-slate-900/50 rounded-[32px] overflow-hidden border border-slate-200/60 dark:border-slate-800/60 shadow-sm hover:shadow-2xl hover:shadow-blue-500/20 hover:-translate-y-2 transition-all duration-500 ease-out cursor-pointer">
+        schoolGrid.innerHTML = schools.map((s, idx) => `
+            <div onclick="openGalleryModal(${idx})" class="group bg-white dark:bg-slate-900/50 rounded-[32px] overflow-hidden border border-slate-200/60 dark:border-slate-800/60 shadow-sm hover:shadow-2xl hover:shadow-blue-500/20 hover:-translate-y-2 transition-all duration-500 ease-out cursor-pointer">
                 <div class="h-48 overflow-hidden bg-slate-200 dark:bg-slate-800 relative">
                     <img src="${s.img}" alt="${s.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
+                         <span class="bg-white/20 backdrop-blur-md text-white font-bold text-xs px-4 py-2 rounded-full border border-white/20"><i class="fas fa-expand mr-1.5"></i>සියලු විස්තර බලන්න</span>
+                    </div>
                 </div>
                 <div class="p-6 bg-white dark:bg-slate-900/90 border-t border-transparent dark:border-slate-800/60">
                     <h3 class="font-bold text-lg text-slate-900 dark:text-slate-100 leading-snug group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors duration-300">${s.name}</h3>
@@ -59,6 +84,67 @@ function renderUserView() {
     }
 }
 
+// --- POPUP GALLERY MODAL CONTROLLERS ---
+window.openGalleryModal = function(idx) {
+    const s = schools[idx];
+    const modal = document.getElementById('gallery-modal');
+    const modalBox = modal.querySelector('div');
+    
+    document.getElementById('modal-school-name').innerText = s.name;
+    document.getElementById('modal-school-meta').innerHTML = `<i class="far fa-calendar-alt text-blue-500 mr-1"></i> ${s.date} &nbsp;•&nbsp; <i class="fas fa-users text-blue-500 mr-1"></i> සිසුන් ${s.count} සහභාගී විය`;
+    
+    // Process Images Grid
+    const imgGrid = document.getElementById('modal-images-grid');
+    let imagesList = [s.img]; // Default Main Image
+    
+    if(s.gallery && s.gallery.trim() !== "") {
+        const extraImgs = s.gallery.split(',').map(url => url.trim());
+        imagesList = imagesList.concat(extraImgs);
+    }
+    
+    imgGrid.innerHTML = imagesList.map(url => `
+        <div class="overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/30 dark:border-slate-700/30 aspect-video group/item relative shadow-inner">
+            <img src="${url}" class="w-full h-full object-cover transition-transform duration-500 hover:scale-110">
+        </div>
+    `).join('');
+
+    // Process Video Embed Section
+    const videoSec = document.getElementById('modal-video-sec');
+    const videoContainer = document.getElementById('modal-video-container');
+    
+    if(s.video && s.video.includes('youtube.com/embed/')) {
+        videoSec.classList.remove('hidden');
+        videoContainer.innerHTML = `<iframe class="w-full h-full" src="${s.video}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    } else {
+        videoSec.classList.add('hidden');
+        videoContainer.innerHTML = '';
+    }
+
+    // Trigger Luxury Animations
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        modal.classList.add('opacity-100');
+        modalBox.classList.remove('scale-95');
+        modalBox.classList.add('scale-100');
+    }, 20);
+}
+
+window.closeGalleryModal = function() {
+    const modal = document.getElementById('gallery-modal');
+    const modalBox = modal.querySelector('div');
+    
+    modal.classList.remove('opacity-100');
+    modal.classList.add('opacity-0');
+    modalBox.classList.remove('scale-100');
+    modalBox.classList.add('scale-95');
+    
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        document.getElementById('modal-video-container').innerHTML = ''; // Stop video playback
+    }, 300);
+}
+
 // --- 2. ADMIN ENGINE: RENDER DATA LISTS IN DASHBOARD ---
 function renderAdminLists() {
     const schoolsList = document.getElementById('admin-schools-list');
@@ -88,7 +174,7 @@ function renderAdminLists() {
     }
 }
 
-// --- 3. ACTIONS ENGINE: FORMS & LOGIC CONTROL ---
+// --- 3. ACTIONS ENGINE: FORMS & FIREBASE SYNC CONTROL ---
 document.getElementById('admin-school-form')?.addEventListener('submit', function(e) {
     e.preventDefault();
     const idx = parseInt(document.getElementById('school-edit-index').value);
@@ -96,24 +182,24 @@ document.getElementById('admin-school-form')?.addEventListener('submit', functio
         name: document.getElementById('school-name').value,
         date: document.getElementById('school-date').value,
         count: document.getElementById('school-count').value,
-        img: document.getElementById('school-img').value
+        img: document.getElementById('school-img').value,
+        gallery: document.getElementById('school-gallery') ? document.getElementById('school-gallery').value : "",
+        video: document.getElementById('school-video') ? document.getElementById('school-video').value : ""
     };
 
     if (idx === -1) schools.push(newData);
     else schools[idx] = newData;
 
-    localStorage.setItem('ol_schools', JSON.stringify(schools));
+    database.ref('data/').update({ schools: schools });
     this.reset();
     document.getElementById('school-edit-index').value = "-1";
     document.getElementById('school-submit-btn').innerText = "පාසල සුරකින්න";
-    renderAdminLists();
 });
 
 window.deleteSchool = function(idx) {
     if(confirm("මෙම පාසල සම්පූර්ණයෙන්ම ඉවත් කිරීමට අවශ්‍යද?")) {
         schools.splice(idx, 1);
-        localStorage.setItem('ol_schools', JSON.stringify(schools));
-        renderAdminLists();
+        database.ref('data/').update({ schools: schools });
     }
 }
 
@@ -124,6 +210,8 @@ window.editSchool = function(idx) {
     document.getElementById('school-date').value = s.date;
     document.getElementById('school-count').value = s.count;
     document.getElementById('school-img').value = s.img;
+    if(document.getElementById('school-gallery')) document.getElementById('school-gallery').value = s.gallery || "";
+    if(document.getElementById('school-video')) document.getElementById('school-video').value = s.video || "";
     document.getElementById('school-submit-btn').innerText = "යාවත්කාලීන කරන්න";
 }
 
@@ -141,18 +229,16 @@ document.getElementById('admin-teacher-form')?.addEventListener('submit', functi
     if (idx === -1) teachers.push(newData);
     else teachers[idx] = newData;
 
-    localStorage.setItem('ol_teachers', JSON.stringify(teachers));
+    database.ref('data/').update({ teachers: teachers });
     this.reset();
     document.getElementById('teacher-edit-index').value = "-1";
     document.getElementById('teacher-submit-btn').innerText = "දේශකයා සුරකින්න";
-    renderAdminLists();
 });
 
 window.deleteTeacher = function(idx) {
     if(confirm("මෙම දේශකයා පද්ධතියෙන් ඉවත් කිරීමට අවශ්‍යද?")) {
         teachers.splice(idx, 1);
-        localStorage.setItem('ol_teachers', JSON.stringify(teachers));
-        renderAdminLists();
+        database.ref('data/').update({ teachers: teachers });
     }
 }
 
@@ -290,33 +376,23 @@ themeToggleBtn?.addEventListener('click', () => {
 
 // --- 6. MOBILE SMART SCROLL-GLOW CONTROLLER ---
 function initMobileScrollGlow() {
-    // පරිශීලකයා ඉන්නේ ෆෝන් එකකින්ද (Mobile/Tablet Screen) කියා බලයි (width < 768px)
     if (window.innerWidth >= 768) return; 
 
     const objectiveCards = document.querySelectorAll('.gold-glow-card');
-
     const observerOptions = {
-        root: null, // Browser Viewport එක මත පදනම් වේ
-        rootMargin: '-15% 0px -15% 0px', // කාඩ් එක තිරයේ මැද හරියට එද්දී විතරක් වැඩ කිරීමට
-        threshold: 0.6 // කාඩ්පතෙන් 60%ක් තිරයේ දිස්වන විට
+        root: null,
+        rootMargin: '-15% 0px -15% 0px',
+        threshold: 0.6
     };
 
     const cardObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
-            // කාඩ්පත තිරය මැදට පැමිණි විට
             if (entry.isIntersecting) {
                 const card = entry.target;
-                
-                // දැනට ඩාර්ක් මෝඩ් එක සක්‍රීයද කියා බලයි
                 if (document.documentElement.classList.contains('dark')) {
-                    // Gold Glow එක තත්පර 1.5ක් එක පාරක් පමණක් පත්තුවීමට සලස්වයි
                     card.style.setProperty('border-color', 'rgba(253, 224, 71, 1)', 'important');
                     card.style.setProperty('box-shadow', '0 20px 40px -10px rgba(234, 179, 8, 0.45), 0 0 30px rgba(234, 179, 8, 0.25)', 'important');
-                    
-                    // එක පාරක් Glow වී අවසන් වූ පසු නැවතත් නිරීක්ෂණය කිරීම නවත්වයි (එක පාරක් පමණක් පත්තුවීමට)
                     cardObserver.unobserve(card);
-
-                    // තත්පර 1.5කින් පසු ස්වයංක්‍රීයව නිවා දමයි (Smooth fade-out)
                     setTimeout(() => {
                         card.style.borderColor = '';
                         card.style.boxShadow = '';
@@ -326,15 +402,12 @@ function initMobileScrollGlow() {
         });
     }, observerOptions);
 
-    // සියලුම කාඩ්පත් නිරීක්ෂණයට ලක් කිරීම
     objectiveCards.forEach(card => cardObserver.observe(card));
 }
 
 // පද්ධතීන් පණ ගැන්වීම
 initTheme();
-renderUserView();
 
-// කාඩ්පත් ලෝඩ් වී අවසන් වූ පසු Scroll Glow එක ක්‍රියාත්මක කිරීම
 document.addEventListener("DOMContentLoaded", () => {
     setTimeout(initMobileScrollGlow, 500);
 });

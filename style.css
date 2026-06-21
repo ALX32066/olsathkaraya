@@ -34,41 +34,87 @@ body {
     -webkit-text-fill-color: transparent;
 }
 .dark .text-gradient {
-    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
-/* --- PREMIUM VALUE OBJECTIVE CARDS --- */
-.gold-glow-card {
-    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease, background-color 0.3s ease;
-    border: 1px solid rgba(226, 232, 240, 0.8);
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #334155;
 }
 
-/* Desktop Only Hover Effect to avoid sticky touch states on Mobile */
-@media (min-width: 768px) {
-    .gold-glow-card:hover {
-        transform: translateY(-10px) scale(1.02);
+/* --- HIGH-INTENSITY GOLDEN DYNAMIC GLOW PULSE ANIMATION --- */
+@keyframes goldGlowPulse {
+    0% {
+        border-color: rgba(234, 179, 8, 0.5);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 
+                    0 0 15px rgba(234, 179, 8, 0.2);
     }
+    50% {
+        border-color: rgba(253, 224, 71, 1);
+        box-shadow: 0 20px 45px -10px rgba(234, 179, 8, 0.6), 
+                    0 0 35px rgba(234, 179, 8, 0.45),
+                    0 0 15px rgba(253, 224, 71, 0.3);
+    }
+    100% {
+        border-color: rgba(234, 179, 8, 0.5);
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 
+                    0 0 15px rgba(234, 179, 8, 0.2);
+    }
+}
+
+/* --- PREMIUM INTERACTIVE HOVER EFFECTS --- */
+@media (min-width: 768px) {
+    .gold-glow-card {
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
+                    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
+                    border-color 0.5s ease;
+    }
+    
+    /* Light Mode Hover - Neon Blue Backlight */
+    .gold-glow-card:hover {
+        transform: translateY(-10px);
+        background-color: #ffffff !important;
+        border-color: rgba(37, 99, 235, 0.6) !important;
+        box-shadow: 0 35px 60px -15px rgba(37, 99, 235, 0.25), 
+                    0 0 30px rgba(37, 99, 235, 0.15) !important;
+    }
+    
+    /* Dark Mode Hover - Ultra Gold Neon Backlight */
     .dark .gold-glow-card:hover {
-        transform: translateY(-10px) scale(1.02);
-        border-color: rgba(253, 224, 71, 1); 
-        background-color: #1e293b !important; 
-        box-shadow: 0 20px 40px -10px rgba(234, 179, 8, 0.4), 
-                    0 0 30px rgba(234, 179, 8, 0.15) !important;
+        transform: translateY(-10px);
+        background-color: #0f172a !important;
+        border-color: rgba(253, 224, 71, 1) !important;
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.9), 
+                    0 0 45px rgba(234, 179, 8, 0.5), 
+                    0 0 25px rgba(253, 224, 71, 0.3) !important;
     }
 }
 
 /* Light Mode Card Default Styling */
 .gold-glow-card {
     background-color: #f0f7ff !important; 
+    border: 1px solid rgba(37, 99, 235, 0.15);
     box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.05);
 }
 
-/* Dark Mode Card Styling (STAYS 100% PRESERVED AS YOU WISHED) */
+/* Dark Mode Card Styling - Strong Gold Base Border */
 .dark .gold-glow-card {
     background-color: #0f172a !important; 
-    border-color: rgba(234, 179, 8, 0.45);
+    border: 1.5px solid rgba(234, 179, 8, 0.55) !important;
     box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 
-                0 0 20px rgba(234, 179, 8, 0.1);
+                0 0 20px rgba(234, 179, 8, 0.15);
 }
 
 /* Profile Premium Cards */
@@ -79,34 +125,5 @@ body {
     .profile-card:hover {
         transform: translateY(-8px);
         box-shadow: 0 30px 40px -10px rgba(0, 0, 0, 0.5);
-    }
-}
-
-.school-card-modern {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-@media (min-width: 768px) {
-    .school-card-modern:hover {
-        transform: translateY(-5px);
-    }
-}
-/* --- HIDE MOBILE SCROLLBAR FOR CLEAN UI --- */
-@media (max-w-width: 767px) {
-    /* Chrome, Safari, Opera සහ modern mobile browsers සඳහා */
-    html::-webkit-scrollbar,
-    body::-webkit-scrollbar {
-        display: none !important;
-        width: 0 !important;
-        height: 0 !important;
-    }
-
-    /* Firefox සඳහා */
-    html, body {
-        scrollbar-width: none !important;
-    }
-
-    /* Internet Explorer සහ Edge සඳහා */
-    html, body {
-        -ms-overflow-style: none !important;
     }
 }

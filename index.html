@@ -64,7 +64,7 @@
         
         <div class="relative max-w-5xl mx-auto pt-28 pb-12 sm:pt-32 sm:pb-16 z-10 flex flex-col items-center px-2">
             <span class="inline-flex items-center gap-2 bg-blue-50/90 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-900/50 text-blue-600 dark:text-blue-400 text-[10px] sm:text-xs px-3 py-1.5 sm:px-4 sm:py-2 rounded-full font-bold tracking-wide shadow-sm mb-5 backdrop-blur-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> නොමිලේ පැවැත්වෙන ගණිත සෙමිනා මාලාව
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> නොමිලේ පැවැත්වෙන ගණිත සම්මන්ත්‍රණ මාලාව
             </span>
             <h1 class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 dark:text-white leading-[1.25] tracking-tight max-w-4xl mx-auto px-2">O/L සාර්ථකත්වයට අත්වැලක්</h1>
             <p class="text-xs sm:text-base md:text-lg text-slate-800 dark:text-slate-200 mt-4 sm:mt-6 leading-relaxed max-w-2xl mx-auto font-medium sm:font-semibold py-2 px-3 bg-white/20 dark:bg-slate-950/30 rounded-xl backdrop-blur-[2px]">
@@ -109,7 +109,7 @@
                 <div class="h-1 w-10 sm:h-1.5 sm:w-12 bg-blue-600 mx-auto mt-3 rounded-full"></div>
             </div>
             <div id="school-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                </div>
+            </div>
         </div>
     </section>
 
@@ -119,8 +119,42 @@
             <div class="h-1 w-10 sm:h-1.5 sm:w-12 bg-blue-600 mx-auto mt-3 rounded-full"></div>
         </div>
         <div id="teacher-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 justify-items-center">
-            </div>
+        </div>
     </section>
+
+    <!-- PREMIUM HIGH-END GALLERY MODAL POPUP -->
+    <div id="gallery-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 sm:p-6 backdrop-blur-xl bg-slate-950/70 opacity-0 transition-opacity duration-300">
+        <div class="bg-white/80 dark:bg-slate-900/80 border border-slate-200/50 dark:border-slate-800/50 w-full max-w-4xl max-h-[90vh] rounded-[32px] shadow-2xl flex flex-col overflow-hidden scale-95 transform transition-transform duration-300 relative">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-200/50 dark:border-slate-800/50 flex items-center justify-between bg-white/50 dark:bg-slate-900/50">
+                <div>
+                    <h3 id="modal-school-name" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">පාසලේ නම</h3>
+                    <p id="modal-school-meta" class="text-xs text-slate-500 dark:text-slate-400 mt-1">දිනය සහ සිසුන් සංඛ්‍යාව</p>
+                </div>
+                <button onclick="closeGalleryModal()" class="w-10 h-10 rounded-full bg-slate-200/50 dark:bg-slate-800/50 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-red-500 hover:text-white transition-all">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content (Scrollable Gallery) -->
+            <div class="p-6 overflow-y-auto flex-1 space-y-6 custom-scrollbar">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-blue-500 dark:text-blue-400 mb-3"><i class="fas fa-images mr-1"></i> ඡායාරූප එකතුව</h4>
+                    <div id="modal-images-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <!-- Images inject dynamic -->
+                    </div>
+                </div>
+
+                <div id="modal-video-sec" class="hidden">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-500 dark:text-cyan-400 mb-3"><i class="fas fa-video mr-1"></i> වීඩියෝ දර්ශන</h4>
+                    <div id="modal-video-container" class="w-full aspect-video rounded-2xl overflow-hidden shadow-md border border-slate-200/40 dark:border-slate-800/40">
+                        <!-- Video embed dynamic -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <footer class="bg-[#0b0f17] text-slate-400 pt-12 pb-6 border-t border-slate-900 font-sans tracking-wide">
         <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-900">
@@ -129,7 +163,7 @@
                     O/L <span class="text-blue-500">සත්කාරය</span>
                 </h3>
                 <p class="text-xs text-slate-500 leading-relaxed max-w-sm mx-auto md:mx-0">
-                    දිවයිනේ ප්‍රමුඛතම දේශක මණ්ඩලයකගේ මඟපෙන්වීම යටතේ සාමාන්‍ය පෙළ විද්‍යා හා ගණිත විෂයන් සඳහා නොමිලේ පවත්වනු ලබන විශේෂ සම්මන්ත්‍රණ මාලාව.
+                    දිවයිනේ ප්‍රමුඛතම දේශක මණ්ඩලයකගේ මඟපෙන්වීම යටතේ සාමාන්‍යපෙළ විද්‍යා හා ගණිත විෂයන් සඳහා නොමිලේ පවත්වනු ලබන විශේෂ සම්මන්ත්‍රණ මාලාව.
                 </p>
             </div>
 
@@ -167,6 +201,9 @@
         </div>
     </footer>
 
+    <!-- Firebase SDK Core Libraries -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
